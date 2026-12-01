@@ -17,7 +17,7 @@ import { rpc } from '@/lib/supabase';
 /** The clinic's counselling services; tapping one shows only the practitioners who offer it. */
 const services: { key: Service; label: string; ios: string; material: string }[] = [
   { key: 'individual', label: 'Individual', ios: 'person.fill', material: 'person' },
-  { key: 'couples', label: 'Couples', ios: 'heart.fill', material: 'favorite' },
+  { key: 'psychologist', label: 'Psychologist', ios: 'brain.head.profile', material: 'psychology' },
   { key: 'family', label: 'Family', ios: 'figure.2.and.child.holdinghands', material: 'family_restroom' },
   { key: 'child', label: 'Child & teen', ios: 'figure.child', material: 'child_care' },
 ];

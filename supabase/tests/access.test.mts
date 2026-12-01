@@ -23,7 +23,7 @@ before(async () => {
   // The first admin is set up from the SQL editor (no signed-in user), as the setup guide says.
   await db.query("select promote_to_practitioner('owner@clinic.test', 'Owner', 'Counsellor', '{individual,family}', true)");
   await as(db, admin, "select promote_to_practitioner('a@clinic.test', 'Dr A', 'Counsellor', '{individual,family}')");
-  await as(db, admin, "select promote_to_practitioner('b@clinic.test', 'Dr B', 'Therapist', '{individual,couples}')");
+  await as(db, admin, "select promote_to_practitioner('b@clinic.test', 'Dr B', 'Therapist', '{individual,psychologist}')");
   // Open every day so the test dates are always working days.
   const allWeek = JSON.stringify(Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, [{ start: "09:00", end: "17:00" }]])));
   await as(db, drA, "update practitioners set weekly_hours = $1 where id = auth.uid()", [allWeek]);
@@ -342,7 +342,7 @@ describe("postponing a session", () => {
 describe("evening hours", () => {
   test("new practitioners start Sunday to Thursday, 4 pm to 10 pm", async () => {
     await signUp(db, "c@clinic.test", "Dr C");
-    const id = (await as<{ id: string }>(db, admin, "select promote_to_practitioner('c@clinic.test', 'Dr C', 'Therapist', '{individual,couples}') as id"))[0].id;
+    const id = (await as<{ id: string }>(db, admin, "select promote_to_practitioner('c@clinic.test', 'Dr C', 'Therapist', '{individual,psychologist}') as id"))[0].id;
     const [p] = await as<{ h: unknown }>(db, admin, "select weekly_hours -> '0' as h from practitioners where id = $1", [id]);
     assert.deepEqual(p.h, [{ start: "16:00", end: "22:00" }]);
   });
@@ -367,7 +367,7 @@ describe("session fees", () => {
 describe("counselling services", () => {
   test("a session is booked for a service the practitioner offers", async () => {
     const pt = await signUp(db, "svc@clinic.test", "Service Patient");
-    await rejects(as(db, pt, "select book_appointment($1, $2, '09:00', 'video', 'couples')", [drA, day(13)]), /doesn't offer/);
+    await rejects(as(db, pt, "select book_appointment($1, $2, '09:00', 'video', 'psychologist')", [drA, day(13)]), /doesn't offer/);
     const [{ id }] = await as<{ id: string }>(db, pt, "select book_appointment($1, $2, '09:00', 'video', 'family') as id", [drA, day(13)]);
     const [a] = await as<{ service: string }>(db, pt, "select service from appointments where id = $1", [id]);
     assert.equal(a.service, "family");
@@ -375,6 +375,6 @@ describe("counselling services", () => {
 
   test("only the four counselling services are allowed", async () => {
     await rejects(as(db, drA, "update practitioners set services = '{psychiatry}' where id = auth.uid()"), /check/);
-    await as(db, drA, "update practitioners set services = '{individual,couples,family,child}' where id = auth.uid()");
+    await as(db, drA, "update practitioners set services = '{individual,psychologist,family,child}' where id = auth.uid()");
   });
 });

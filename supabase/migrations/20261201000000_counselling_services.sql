@@ -4,7 +4,7 @@
 
 alter table public.practitioners
   add column services text[] not null default '{individual}'
-    check (cardinality(services) >= 1 and services <@ array['individual', 'couples', 'family', 'child']);
+    check (cardinality(services) >= 1 and services <@ array['individual', 'psychologist', 'family', 'child']);
 alter table public.practitioners drop column discipline;
 
 -- Practitioners (or an admin) choose which services they offer.
@@ -12,7 +12,7 @@ grant update (services) on public.practitioners to authenticated;
 
 alter table public.appointments
   add column service text not null default 'individual'
-    check (service in ('individual', 'couples', 'family', 'child'));
+    check (service in ('individual', 'psychologist', 'family', 'child'));
 
 drop function public.book_appointment(uuid, date, text, text);
 create function public.book_appointment(

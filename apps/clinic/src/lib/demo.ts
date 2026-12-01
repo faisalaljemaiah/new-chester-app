@@ -174,9 +174,9 @@ function buildRows(): Record<string, Record<string, unknown>[]> {
       practitioner(
         DR_OMAR,
         'Dr Omar Khalid',
-        ['individual', 'couples'],
-        'Couples Therapist',
-        'CBT for anxiety and stress, and couples counselling.',
+        ['individual', 'psychologist'],
+        'Psychologist',
+        'CBT for anxiety, stress and low mood.',
         300,
       ),
       practitioner(

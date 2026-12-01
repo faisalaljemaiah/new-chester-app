@@ -40,7 +40,7 @@ export interface Profile {
 }
 
 /** Counselling services a practitioner can offer (MindWell has no psychiatry). */
-export const SERVICES = ["individual", "couples", "family", "child"] as const;
+export const SERVICES = ["individual", "psychologist", "family", "child"] as const;
 export type Service = (typeof SERVICES)[number];
 
 export interface TimeWindow {

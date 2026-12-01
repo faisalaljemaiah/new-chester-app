@@ -46,7 +46,7 @@ export function formatHours(weekly: Practitioner['weekly_hours'], locale?: strin
 /** English names of the counselling services, for the patient screens. */
 export const serviceLabels: Record<Service, string> = {
   individual: 'Individual therapy',
-  couples: 'Couples counselling',
+  psychologist: 'Counselling with a psychologist',
   family: 'Family counselling',
   child: 'Child & teen counselling',
 };
