@@ -1,4 +1,4 @@
-# New Chester Clinic
+# MindWell Clinic
 
 Online psychiatry and psychology clinic: one Expo app (iOS, Android, web) on Supabase. Patients and staff sign in on the same screen; staff get bilingual (English / Arabic) practitioner screens.
 

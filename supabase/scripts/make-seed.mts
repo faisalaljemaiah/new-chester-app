@@ -9,7 +9,7 @@ const json = (v: unknown) => `${lit(JSON.stringify(v))}::jsonb`;
 const templates = [
   {
     title: "Welcome",
-    body: "Welcome to New Chester Clinic. I'm looking forward to our first session. If anything comes up before then, message me here.",
+    body: "Welcome to MindWell Clinic. I'm looking forward to our first session. If anything comes up before then, message me here.",
   },
   {
     title: "Session reminder",

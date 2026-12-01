@@ -60,7 +60,7 @@ export default function Home() {
         <PressableScale onPress={() => router.push('/(tabs)/profile')} hitSlop={8}>
           <Avatar name={patient?.display_name ?? '?'} size={40} />
         </PressableScale>
-        <Text style={styles.brand}>NEW CHESTER</Text>
+        <Text style={styles.brand}>MINDWELL</Text>
         <PressableScale onPress={() => router.push('/(tabs)/messages')} style={styles.iconButton} hitSlop={8}>
           <Icon ios="bell" material="notifications" color={colors.text} size={22} />
         </PressableScale>

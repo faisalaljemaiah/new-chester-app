@@ -1,4 +1,4 @@
-# New Chester Clinic: plan
+# MindWell Clinic: plan
 
 An online psychiatry and psychology clinic in one app (iOS, Android and web) on a Supabase backend, in the dark style of the reference design. Everyone signs in on the same screen:
 

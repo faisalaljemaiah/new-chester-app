@@ -43,12 +43,10 @@ export default function Welcome() {
       <SafeAreaView style={styles.content}>
         <FadeInView style={{ gap: spacing.lg, marginTop: spacing.sm }}>
           <View style={styles.topRow}>
-            <Image
-              source={require('../../assets/images/logo-white.png')}
-              style={styles.logo}
-              contentFit="contain"
-              accessibilityLabel="New Chester Virtual Clinics"
-            />
+            {/* Wordmark until the clinic has a MindWell logo. */}
+            <Text style={styles.wordmark} accessibilityRole="header" accessibilityLabel="MindWell">
+              Mind<Text style={[styles.wordmark, { color: colors.primary }]}>Well</Text>
+            </Text>
             <LanguageButton tone="light" />
           </View>
           <Text style={[styles.title, rtlText]}>
@@ -84,7 +82,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: backdrop, direction: 'ltr' },
   shade: { position: 'absolute', left: 0, right: 0, height: '35%' },
   content: { flex: 1, justifyContent: 'space-between', padding: spacing.xl },
-  logo: { width: 104, height: 58 },
+  wordmark: { fontSize: 26, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.5 },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',

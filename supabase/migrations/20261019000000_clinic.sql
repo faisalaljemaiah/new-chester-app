@@ -1,4 +1,4 @@
--- New Chester Clinic schema.
+-- MindWell Clinic schema.
 --
 -- Access model:
 --   * Every table has row level security on. Policies decide which rows a user sees.

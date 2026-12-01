@@ -8,7 +8,7 @@ import { Platform } from "react-native";
 // Add a key to `en` first; TypeScript then requires the Arabic entry.
 
 const en = {
-  appName: "New Chester Clinic",
+  appName: "MindWell Clinic",
   practitionerPortal: "Practitioner portal",
   language: "العربية",
   signIn: "Sign in",
@@ -258,7 +258,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const ar: Record<MessageKey, string> = {
-  appName: "عيادة نيو تشستر",
+  appName: "عيادة مايندويل",
   practitionerPortal: "بوابة الأخصائيين",
   language: "English",
   signIn: "تسجيل الدخول",

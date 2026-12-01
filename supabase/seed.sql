@@ -15,7 +15,7 @@ on conflict (id) do update set code = excluded.code, title = excluded.title, ins
   questions = excluded.questions, bands = excluded.bands, safety_items = excluded.safety_items;
 
 insert into public.templates (owner_id, shared, kind, title, body, locale, form_id)
-select null, true, 'message', 'Welcome', 'Welcome to New Chester Clinic. I''m looking forward to our first session. If anything comes up before then, message me here.', 'en', null
+select null, true, 'message', 'Welcome', 'Welcome to MindWell Clinic. I''m looking forward to our first session. If anything comes up before then, message me here.', 'en', null
 where not exists (select 1 from public.templates where shared and owner_id is null and title = 'Welcome');
 
 insert into public.templates (owner_id, shared, kind, title, body, locale, form_id)
