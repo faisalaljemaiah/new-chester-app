@@ -22,8 +22,8 @@ const services: { key: Service; label: string; ios: string; material: string }[]
   { key: 'child', label: 'Child & teen', ios: 'figure.child', material: 'child_care' },
 ];
 
-/** Dark plum of the "Who we are" banner; banner-doctor.jpg fades into this colour on its left edge. */
-const bannerColor = '#241B3F';
+/** Night-sky blue of the banner image, shown while it loads. */
+const bannerColor = '#1B2238';
 
 /**
  * Patient home, laid out after fai's reference: brand header, "Who we are" banner, services, then the practitioners.
@@ -72,23 +72,19 @@ export default function Home() {
           {greeting()}, {firstName(patient?.display_name) || 'there'} 👋
         </Text>
 
-        {/* Who we are */}
-        <FadeInView index={0} style={styles.banner}>
-          <Image
-            source={require('../../../assets/images/banner-doctor.jpg')}
-            style={styles.bannerPhoto}
-            contentFit="cover"
-          />
-          <View style={styles.bannerText}>
-            <Text style={styles.bannerEyebrow}>WHO WE ARE</Text>
-            <Text style={styles.bannerTitle}>A family-run clinic</Text>
-            <Text style={styles.bannerBody}>Heart-to-heart care, where you're treated like family.</Text>
-            <PressableScale
-              onPress={() => scroll.current?.scrollTo({ y: teamY, animated: true })}
-              style={styles.bannerButton}>
-              <Text style={styles.bannerButtonText}>Meet our team</Text>
-            </PressableScale>
-          </View>
+        {/* Clinic banner from fai: the MindWell name is part of the image. Tapping it jumps to the team. */}
+        <FadeInView index={0}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="MindWell Counselling Services. Meet our team"
+            onPress={() => scroll.current?.scrollTo({ y: teamY, animated: true })}
+            style={styles.banner}>
+            <Image
+              source={require('../../../assets/images/banner-mindwell.jpg')}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
+          </PressableScale>
         </FadeInView>
 
         <FadeInView index={1} style={styles.services}>
@@ -257,22 +253,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xxl, gap: spacing.lg },
   hello: { fontSize: 15, color: colors.textMuted },
 
-  banner: { height: 190, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: bannerColor },
-  bannerPhoto: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '70%' },
-  bannerText: { flex: 1, width: '62%', padding: spacing.xl, justifyContent: 'center', gap: 4 },
-  bannerEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, color: '#B9A4F7' },
-  bannerTitle: { fontSize: 22, lineHeight: 27, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.4 },
-  bannerBody: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.8)' },
-  bannerButton: {
-    alignSelf: 'flex-start',
-    marginTop: spacing.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.7)',
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 7,
-  },
-  bannerButtonText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  banner: { aspectRatio: 3, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: bannerColor },
 
   services: { flexDirection: 'row', justifyContent: 'space-between' },
   service: { alignItems: 'center', gap: spacing.sm, width: 76 },
