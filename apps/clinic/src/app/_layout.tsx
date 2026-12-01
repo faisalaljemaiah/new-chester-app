@@ -2,6 +2,7 @@ import { colors } from '@chester/shared';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { DemoBar } from '@/components/DemoBar';
 import { AuthProvider } from '@/lib/auth';
 import { I18nProvider } from '@/lib/i18n';
 
@@ -37,6 +38,7 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="assessment/[id]" options={{ presentation: 'modal' }} />
         </Stack>
+        <DemoBar />
       </ThemeProvider>
     </AuthProvider>
     </I18nProvider>

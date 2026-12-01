@@ -4,20 +4,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+import { DEMO, DEMO_KEY, DEMO_URL, demoFetch, startDemo } from './demo';
+
+const url = DEMO ? DEMO_URL : process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key = DEMO ? DEMO_KEY : process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 if (!url || !key) {
   throw new Error('Missing Supabase config. Copy apps/clinic/.env.example to .env.local and fill it in.');
 }
 
+// The demo build signs itself in and answers every request from sample data in the browser.
+if (DEMO) startDemo();
+
 export const supabase = createClient(url, key, {
   auth: {
     storage: AsyncStorage,
-    autoRefreshToken: true,
+    autoRefreshToken: !DEMO,
     persistSession: true,
-    detectSessionInUrl: Platform.OS === 'web',
+    detectSessionInUrl: Platform.OS === 'web' && !DEMO,
   },
+  ...(DEMO && { global: { fetch: demoFetch } }),
 });
 
 // Keep the session fresh only while the app is in the foreground (Supabase's recommended setup).
