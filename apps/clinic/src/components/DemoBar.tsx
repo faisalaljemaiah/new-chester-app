@@ -1,19 +1,30 @@
 import { colors, radius, spacing } from '@chester/shared';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/motion';
 import { Text } from '@/components/ui';
-import { DEMO, demoRole, switchDemoRole } from '@/lib/demo';
+import { DEMO, demoRole, setDemoRole } from '@/lib/demo';
+import { supabase } from '@/lib/supabase';
 
 /** Floating switch in the demo build: shows the app as the patient or as the practitioner. */
 export function DemoBar() {
+  // Held in state so the label updates (the React Compiler would cache a plain call to demoRole()).
+  const [role, setRole] = useState(demoRole);
   if (!DEMO) return null;
-  const other = demoRole() === 'patient' ? 'practitioner' : 'patient';
+  const other = role === 'patient' ? 'practitioner' : 'patient';
+  const switchView = async () => {
+    setDemoRole(other);
+    setRole(other);
+    await supabase.auth.signInWithPassword({ email: `${other}@demo.mindwell`, password: 'demo' });
+    router.replace('/');
+  };
   return (
     <SafeAreaView edges={['bottom']} pointerEvents="box-none" style={styles.wrap}>
       <View pointerEvents="box-none" style={styles.row}>
-        <PressableScale onPress={switchDemoRole} style={styles.pill}>
+        <PressableScale onPress={() => void switchView()} style={styles.pill}>
           <Text style={styles.text}>Demo · view as {other}</Text>
         </PressableScale>
       </View>

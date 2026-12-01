@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
-import { DEMO, DEMO_KEY, DEMO_URL, demoFetch, startDemo } from './demo';
+import { DEMO, DEMO_KEY, DEMO_URL, demoFetch, demoStorage, startDemo } from './demo';
 
 const url = DEMO ? DEMO_URL : process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = DEMO ? DEMO_KEY : process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -18,7 +18,7 @@ if (DEMO) startDemo();
 
 export const supabase = createClient(url, key, {
   auth: {
-    storage: AsyncStorage,
+    storage: DEMO ? demoStorage : AsyncStorage,
     autoRefreshToken: !DEMO,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web' && !DEMO,

@@ -9,25 +9,24 @@ export const DEMO_URL = 'https://demo-mindwell.supabase.co';
 export const DEMO_KEY = 'demo';
 
 export type DemoRole = 'patient' | 'practitioner';
-const ROLE_KEY = 'mindwell-demo-role';
 
-export function demoRole(): DemoRole {
-  try {
-    return localStorage.getItem(ROLE_KEY) === 'practitioner' ? 'practitioner' : 'patient';
-  } catch {
-    return 'patient';
-  }
+// Kept in memory: the demo may run where browser storage is blocked (a sandboxed preview).
+let role: DemoRole = 'patient';
+
+export const demoRole = () => role;
+
+/** Flips the demo to the other view. The caller then signs in again, which the stand-in API answers as that person. */
+export function setDemoRole(next: DemoRole) {
+  role = next;
 }
 
-/** Switches the demo between the patient and practitioner views by reloading the app signed in as the other. */
-export function switchDemoRole() {
-  const next: DemoRole = demoRole() === 'patient' ? 'practitioner' : 'patient';
-  try {
-    localStorage.setItem(ROLE_KEY, next);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session(next)));
-  } catch {}
-  window.location.reload();
-}
+/** Session storage for the Supabase client in the demo, held in memory. */
+const memory = new Map<string, string>();
+export const demoStorage = {
+  getItem: async (k: string) => memory.get(k) ?? null,
+  setItem: async (k: string, v: string) => void memory.set(k, v),
+  removeItem: async (k: string) => void memory.delete(k),
+};
 
 const PATIENT = '11111111-1111-4111-8111-111111111111';
 const DR_SARA = '22222222-2222-4222-8222-222222222222';
@@ -67,9 +66,7 @@ function session(role: DemoRole) {
 
 /** Signs the demo in before the Supabase client starts, so the app opens straight past the login page. */
 export function startDemo() {
-  try {
-    if (!localStorage.getItem(SESSION_KEY)) localStorage.setItem(SESSION_KEY, JSON.stringify(session(demoRole())));
-  } catch {}
+  memory.set(SESSION_KEY, JSON.stringify(session(role)));
 }
 
 function day(offset: number, hour: number, minute = 0) {
@@ -432,7 +429,6 @@ const newId = () => `demo-${Date.now().toString(36)}-${counter++}`;
 export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
   const method = (init?.method ?? 'GET').toUpperCase();
-  const role = demoRole();
   const me = user(role).id;
 
   if (url.pathname.startsWith('/auth/v1/user')) return json(user(role));
