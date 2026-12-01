@@ -755,7 +755,7 @@ function TransferSheet({ patientId, onClose }: { patientId: string; onClose: () 
             value={to || null}
             options={others.map((p) => ({
               value: p.id,
-              label: `${(locale === 'ar' && p.display_name_ar) || p.display_name} · ${t(p.discipline)}`,
+              label: `${(locale === 'ar' && p.display_name_ar) || p.display_name} · ${p.services.map((v) => t(v)).join(', ')}`,
             }))}
             onChange={setTo}
           />

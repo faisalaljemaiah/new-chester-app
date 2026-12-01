@@ -92,7 +92,10 @@ export function Segmented<T extends string>({
       {options.map((o) => {
         const active = o.value === value;
         return (
-          <Pressable key={o.value} onPress={() => onChange(o.value)} style={[styles.segmentItem, active && styles.segmentActive]}>
+          <Pressable
+            key={o.value}
+            onPress={() => onChange(o.value)}
+            style={[styles.segmentItem, active && styles.segmentActive]}>
             <Text style={{ color: active ? colors.onPrimary : colors.textMuted, fontWeight: '600' }}>{o.label}</Text>
           </Pressable>
         );
@@ -140,7 +143,48 @@ export function Choice<T extends string>({
         {options.map((o) => {
           const active = o.value === value;
           return (
-            <Pressable key={o.value} onPress={() => onChange(o.value)} style={[styles.choice, active && styles.choiceActive]}>
+            <Pressable
+              key={o.value}
+              onPress={() => onChange(o.value)}
+              style={[styles.choice, active && styles.choiceActive]}>
+              <Text style={{ color: active ? colors.onPrimary : colors.text }}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Like Choice, but any number of options can be on (at least one stays on). */
+export function MultiChoice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label?: string;
+  value: T[];
+  options: { value: T; label: string }[];
+  onChange: (v: T[]) => void;
+}) {
+  const toggle = (v: T) => {
+    const next = value.includes(v) ? value.filter((x) => x !== v) : [...value, v];
+    if (next.length) onChange(options.map((o) => o.value).filter((x) => next.includes(x)));
+  };
+  return (
+    <View style={{ gap: 6 }}>
+      {label ? <Text variant="small">{label}</Text> : null}
+      <View style={styles.choices}>
+        {options.map((o) => {
+          const active = value.includes(o.value);
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: active }}
+              onPress={() => toggle(o.value)}
+              style={[styles.choice, active && styles.choiceActive]}>
               <Text style={{ color: active ? colors.onPrimary : colors.text }}>{o.label}</Text>
             </Pressable>
           );
@@ -175,7 +219,9 @@ export function Sheet({
             <Icon ios="xmark" material="close" color={colors.textMuted} size={20} />
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.xl }} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.xl }}
+          keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       </SafeAreaView>

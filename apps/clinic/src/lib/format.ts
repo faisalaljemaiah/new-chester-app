@@ -1,4 +1,4 @@
-import { groupWeeklyHours, type Practitioner } from '@chester/shared';
+import { groupWeeklyHours, type Practitioner, type Service } from '@chester/shared';
 
 type DateInput = string | Date;
 const toDate = (d: DateInput) => (d instanceof Date ? d : new Date(d));
@@ -42,3 +42,11 @@ export function formatHours(weekly: Practitioner['weekly_hours'], locale?: strin
     return `${dayLabel} · ${times}`;
   });
 }
+
+/** English names of the counselling services, for the patient screens. */
+export const serviceLabels: Record<Service, string> = {
+  individual: 'Individual therapy',
+  couples: 'Couples counselling',
+  family: 'Family counselling',
+  child: 'Child & teen counselling',
+};

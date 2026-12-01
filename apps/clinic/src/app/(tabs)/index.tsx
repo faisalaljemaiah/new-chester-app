@@ -1,4 +1,4 @@
-import { colors, radius, spacing, type Practitioner } from '@chester/shared';
+import { colors, radius, spacing, type Practitioner, type Service } from '@chester/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -10,16 +10,17 @@ import { FadeInView, PressableScale } from '@/components/motion';
 import { Avatar, Card, Empty, Icon, Text } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { confirm, showError } from '@/lib/dialogs';
-import { firstName, formatDate, formatHours, formatTime, greeting } from '@/lib/format';
+import { firstName, formatDate, formatHours, formatTime, greeting, serviceLabels } from '@/lib/format';
 import { useMyAppointments, useMyChangeRequests, usePractitioners } from '@/lib/queries';
 import { rpc } from '@/lib/supabase';
 
-const services = [
-  { key: 'psychiatry', label: 'Psychiatry', ios: 'cross.case', material: 'medication' },
-  { key: 'psychology', label: 'Psychology', ios: 'brain.head.profile', material: 'psychology' },
-  { key: 'messages', label: 'Messages', ios: 'bubble.left', material: 'chat_bubble' },
-  { key: 'forms', label: 'Check-ins', ios: 'list.clipboard', material: 'assignment' },
-] as const;
+/** The clinic's counselling services; tapping one shows only the practitioners who offer it. */
+const services: { key: Service; label: string; ios: string; material: string }[] = [
+  { key: 'individual', label: 'Individual', ios: 'person.fill', material: 'person' },
+  { key: 'couples', label: 'Couples', ios: 'heart.fill', material: 'favorite' },
+  { key: 'family', label: 'Family', ios: 'figure.2.and.child.holdinghands', material: 'family_restroom' },
+  { key: 'child', label: 'Child & teen', ios: 'figure.child', material: 'child_care' },
+];
 
 /** Dark plum of the "Who we are" banner; banner-doctor.jpg fades into this colour on its left edge. */
 const bannerColor = '#241B3F';
@@ -30,7 +31,7 @@ const bannerColor = '#241B3F';
  */
 export default function Home() {
   const { user, patient } = useAuth();
-  const [discipline, setDiscipline] = useState<Practitioner['discipline'] | null>(null);
+  const [service, setService] = useState<Service | null>(null);
   const { data: practitioners } = usePractitioners();
   const { data: appointments } = useMyAppointments(user?.id);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -47,7 +48,7 @@ export default function Home() {
   const pendingChange = changeRequests.find((r) => r.status === 'pending');
   const myPractitionerId = patient?.primary_practitioner_id ?? null;
   const mine = practitioners.find((p) => p.id === myPractitionerId);
-  const shown = practitioners.filter((p) => p.id !== myPractitionerId && (!discipline || p.discipline === discipline));
+  const shown = practitioners.filter((p) => p.id !== myPractitionerId && (!service || p.services.includes(service)));
 
   const withdrawChange = (id: string) =>
     confirm('Withdraw your request?', 'You will stay with your current practitioner.', 'Withdraw', 'Keep it', () =>
@@ -92,16 +93,9 @@ export default function Home() {
 
         <FadeInView index={1} style={styles.services}>
           {services.map((s) => {
-            const active = discipline === s.key;
+            const active = service === s.key;
             return (
-              <PressableScale
-                key={s.key}
-                style={styles.service}
-                onPress={() => {
-                  if (s.key === 'messages') return router.push('/(tabs)/messages');
-                  if (s.key === 'forms') return router.push('/(tabs)/profile');
-                  setDiscipline(active ? null : s.key);
-                }}>
+              <PressableScale key={s.key} style={styles.service} onPress={() => setService(active ? null : s.key)}>
                 <View style={[styles.serviceIcon, active && { backgroundColor: colors.primary }]}>
                   <Icon ios={s.ios} material={s.material} color={active ? colors.onPrimary : colors.primary} />
                 </View>
@@ -210,7 +204,10 @@ function PractitionerCard({ p, action }: { p: Practitioner; action?: string }) {
       <View style={styles.doctorTop}>
         <View style={styles.badge}>
           <Icon ios="checkmark.seal.fill" material="verified" color={colors.primary} size={14} />
-          <Text style={styles.badgeText}>{p.discipline === 'psychiatry' ? 'Psychiatry' : 'Psychology'}</Text>
+          <Text style={styles.badgeText}>
+            {serviceLabels[p.services[0]]}
+            {p.services.length > 1 ? ` +${p.services.length - 1}` : ''}
+          </Text>
         </View>
         <View style={styles.badge}>
           <Icon ios="clock" material="schedule" color={colors.primary} size={14} />

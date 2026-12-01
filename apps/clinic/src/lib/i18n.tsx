@@ -231,9 +231,11 @@ const en = {
 
   addPractitioner: "Add practitioner",
   name: "Full name",
-  discipline: "Discipline",
-  psychiatry: "Psychiatry",
-  psychology: "Psychology",
+  services: "Services",
+  individual: "Individual therapy",
+  couples: "Couples counselling",
+  family: "Family counselling",
+  child: "Child & teen counselling",
   jobTitle: "Job title",
   makeAdmin: "Also make them an admin",
   inviteFirst:
@@ -480,9 +482,11 @@ const ar: Record<MessageKey, string> = {
 
   addPractitioner: "إضافة أخصائي",
   name: "الاسم الكامل",
-  discipline: "التخصص",
-  psychiatry: "الطب النفسي",
-  psychology: "علم النفس",
+  services: "الخدمات",
+  individual: "علاج فردي",
+  couples: "استشارات زوجية",
+  family: "استشارات أسرية",
+  child: "استشارات الأطفال والمراهقين",
   jobTitle: "المسمى الوظيفي",
   makeAdmin: "اجعله مشرفاً أيضاً",
   inviteFirst:

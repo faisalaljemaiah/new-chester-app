@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { Group, GroupedScreen, ios, Row, RowIcon } from '@/components/grouped';
 import { Avatar, Button, Empty, Loading, Screen, Text } from '@/components/ui';
 import { confirm, showError } from '@/lib/dialogs';
-import { formatDate, formatTime } from '@/lib/format';
+import { formatDate, formatTime, serviceLabels } from '@/lib/format';
 import { useLive } from '@/lib/hooks';
 import { useRescheduleRequests } from '@/lib/queries';
 import { rpc, supabase } from '@/lib/supabase';
@@ -82,6 +82,11 @@ export default function SessionScreen() {
           value={formatTime(a.start_at)}
         />
         <Row left={<RowIcon ios="timer" material="timer" color="#34C759" />} title="Length" value={`${minutes} min`} />
+        <Row
+          left={<RowIcon ios="heart.text.square.fill" material="favorite" color="#AF52DE" />}
+          title="Service"
+          value={serviceLabels[a.service] ?? 'Counselling'}
+        />
         <Row left={<RowIcon ios="video.fill" material="videocam" color="#007AFF" />} title="Type" value={modeLabel} />
         {countdown > 0 && a.status === 'scheduled' ? (
           <Row

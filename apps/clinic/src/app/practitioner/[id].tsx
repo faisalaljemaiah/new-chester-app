@@ -6,6 +6,7 @@ import {
   spacing,
   timeIn,
   type Practitioner,
+  type Service,
   type SessionMode,
 } from '@chester/shared';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -15,7 +16,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Button, Card, Chip, Empty, Icon, Loading, Screen, SectionHeader, Text } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/dialogs';
-import { formatHours } from '@/lib/format';
+import { formatHours, serviceLabels } from '@/lib/format';
 import { useLive } from '@/lib/hooks';
 import { useBookedTimes } from '@/lib/queries';
 import { rpc, supabase } from '@/lib/supabase';
@@ -39,6 +40,7 @@ export default function PractitionerScreen() {
   const [date, setDate] = useState<string | undefined>(params.date);
   const [time, setTime] = useState<string | undefined>(params.time);
   const [mode, setMode] = useState<SessionMode>('video');
+  const [service, setService] = useState<Service>();
   const [busy, setBusy] = useState(false);
 
   const selectedDate = date ?? days[0];
@@ -71,6 +73,7 @@ export default function PractitionerScreen() {
         p_date: selectedDate,
         p_time: time,
         p_mode: mode,
+        p_service: service ?? p!.services[0],
       });
       router.replace(`/session/${appointmentId}`);
     } catch (e) {
@@ -93,9 +96,7 @@ export default function PractitionerScreen() {
             {p.display_name}
           </Text>
           <Text variant="muted">{p.title}</Text>
-          <Text variant="small">
-            {p.session_minutes} min sessions · {p.time_zone}
-          </Text>
+          <Text variant="small">{p.services.map((v) => serviceLabels[v]).join(' · ')}</Text>
         </View>
       </Card>
       {p.bio ? <Text variant="muted">{p.bio}</Text> : null}
@@ -154,6 +155,22 @@ export default function PractitionerScreen() {
               ))}
             </View>
           )}
+
+          {p.services.length > 1 ? (
+            <>
+              <SectionHeader title="What is the session for?" />
+              <View style={styles.grid}>
+                {p.services.map((v) => (
+                  <Chip
+                    key={v}
+                    label={serviceLabels[v]}
+                    selected={(service ?? p.services[0]) === v}
+                    onPress={() => setService(v)}
+                  />
+                ))}
+              </View>
+            </>
+          ) : null}
 
           <SectionHeader title="Session type" />
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>

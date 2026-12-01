@@ -39,7 +39,9 @@ export interface Profile {
   created_at: Timestamp;
 }
 
-export type Discipline = "psychiatry" | "psychology";
+/** Counselling services a practitioner can offer (MindWell has no psychiatry). */
+export const SERVICES = ["individual", "couples", "family", "child"] as const;
+export type Service = (typeof SERVICES)[number];
 
 export interface TimeWindow {
   start: string; // HH:mm in the practitioner's time zone
@@ -54,8 +56,9 @@ export interface Practitioner {
   id: string;
   display_name: string;
   display_name_ar: string | null;
-  discipline: Discipline;
-  title: string; // e.g. "Consultant Psychiatrist"
+  /** At least one; the first is the default when booking. */
+  services: Service[];
+  title: string; // e.g. "Family Therapist"
   title_ar: string | null;
   bio: string | null;
   bio_ar: string | null;
@@ -137,6 +140,7 @@ export interface Appointment {
   created_at: Timestamp;
   /** The practitioner's session fee (SAR) when this was booked. */
   fee: number;
+  service: Service;
 }
 
 export type TransferStatus = "pending" | "accepted" | "declined" | "cancelled";

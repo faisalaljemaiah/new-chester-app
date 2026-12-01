@@ -1,17 +1,16 @@
-import { colors, spacing } from '@chester/shared';
-import type { Discipline } from '@chester/shared';
+import { colors, SERVICES, spacing, type Service } from '@chester/shared';
 import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { BackHeader, Choice, Field, Row } from '@/components/staff';
+import { BackHeader, Field, MultiChoice, Row } from '@/components/staff';
 import { Avatar, Button, Card, Empty, Screen, SectionHeader, Text } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { showError } from '@/lib/dialogs';
 import { useI18n } from '@/lib/i18n';
 import { usePractitioners } from '@/lib/staff-queries';
-import { rpc } from '@/lib/supabase';
+import { must, rpc, supabase } from '@/lib/supabase';
 
-const blank = { email: '', displayName: '', title: '', discipline: 'psychiatry' as Discipline, admin: false };
+const blank = { email: '', displayName: '', title: '', services: ['individual'] as Service[], admin: false };
 
 /** Admins only: give an existing account practitioner access, and see the team. */
 export default function Team() {
@@ -43,7 +42,7 @@ export default function Team() {
         p_email: form.email.trim(),
         p_display_name: form.displayName.trim(),
         p_title: form.title.trim(),
-        p_discipline: form.discipline,
+        p_services: form.services,
         p_make_admin: form.admin,
       });
       setAdded(true);
@@ -77,14 +76,11 @@ export default function Team() {
           onChangeText={(email) => setForm({ ...form, email })}
         />
         <Field label={t('jobTitle')} value={form.title} onChangeText={(title) => setForm({ ...form, title })} />
-        <Choice
-          label={t('discipline')}
-          value={form.discipline}
-          options={[
-            { value: 'psychiatry', label: t('psychiatry') },
-            { value: 'psychology', label: t('psychology') },
-          ]}
-          onChange={(discipline) => setForm({ ...form, discipline })}
+        <MultiChoice
+          label={t('services')}
+          value={form.services}
+          options={SERVICES.map((v) => ({ value: v, label: t(v) }))}
+          onChange={(services) => setForm({ ...form, services })}
         />
         <Row>
           <Text style={{ flex: 1 }}>{t('makeAdmin')}</Text>
@@ -111,15 +107,49 @@ export default function Team() {
             <Avatar name={p.display_name} uri={p.photo_url} />
             <View style={{ flex: 1 }}>
               <Text variant="heading">{(locale === 'ar' && p.display_name_ar) || p.display_name}</Text>
-              <Text variant="small">
-                {p.title} · {t(p.discipline)}
-              </Text>
+              <Text variant="small">{p.title}</Text>
             </View>
           </Row>
+          <ServicesEditor practitionerId={p.id} services={p.services ?? ['individual']} onSaved={refresh} />
           <FeeEditor practitionerId={p.id} fee={Number(p.session_fee ?? 0)} onSaved={refresh} />
         </Card>
       ))}
     </Screen>
+  );
+}
+
+/** Which counselling services a practitioner offers. Saved as soon as a service is turned on or off. */
+function ServicesEditor({
+  practitionerId,
+  services,
+  onSaved,
+}: {
+  practitionerId: string;
+  services: Service[];
+  onSaved: () => unknown;
+}) {
+  const { t } = useI18n();
+  const [value, setValue] = useState(services);
+  async function change(next: Service[]) {
+    const before = value;
+    setValue(next);
+    try {
+      await must(supabase.from('practitioners').update({ services: next }).eq('id', practitionerId));
+      await onSaved();
+    } catch (e) {
+      setValue(before);
+      showError(t('error'), e);
+    }
+  }
+  return (
+    <View style={{ marginTop: spacing.md }}>
+      <MultiChoice
+        label={t('services')}
+        value={value}
+        options={SERVICES.map((v) => ({ value: v, label: t(v) }))}
+        onChange={(next) => void change(next)}
+      />
+    </View>
   );
 }
 
