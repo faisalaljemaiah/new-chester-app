@@ -1,10 +1,11 @@
 import { colors, radius, spacing, type Practitioner, type Service } from '@chester/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FadeInView, PressableScale } from '@/components/motion';
 import { Avatar, Card, Empty, Icon, Text } from '@/components/ui';
@@ -23,7 +24,9 @@ const services: { key: Service; label: string; ios: string; material: string }[]
 ];
 
 /** Night-sky blue of the banner image, shown while it loads. */
-const bannerColor = '#1B2238';
+const bannerColor = '#0B1521';
+/** Banner layout: 'card' (rounded, inside the margins), 'wide' (edge to edge) or 'hero' (top of the screen behind the header). */
+const BANNER = 'hero' as 'card' | 'wide' | 'hero'; // fai picked 'hero' on 2026-12-01
 
 /**
  * Patient home, laid out after fai's reference: brand header, "Who we are" banner, services, then the practitioners.
@@ -55,37 +58,69 @@ export default function Home() {
       rpc('withdraw_request', { p_request: id }).catch((e) => showError('Could not withdraw', e)),
     );
 
+  const hero = BANNER === 'hero';
+  const insets = useSafeAreaInsets();
+  // White status bar text over the dark sky while home is showing; dark again on the other tabs.
+  useFocusEffect(
+    useCallback(() => {
+      if (!hero) return;
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, [hero]),
+  );
+  const onDark = hero ? '#FFFFFF' : colors.text;
+  const header = (
+    <View style={styles.header}>
+      <PressableScale onPress={() => router.push('/(tabs)/profile')} hitSlop={8}>
+        <Avatar name={patient?.display_name ?? '?'} size={40} />
+      </PressableScale>
+      <Text style={[styles.brand, { color: onDark }]}>MINDWELL</Text>
+      <PressableScale
+        onPress={() => router.push('/(tabs)/messages')}
+        style={[styles.iconButton, hero && { backgroundColor: 'rgba(255,255,255,0.14)' }]}
+        hitSlop={8}>
+        <Icon ios="bell" material="notifications" color={onDark} size={22} />
+      </PressableScale>
+    </View>
+  );
+  // Clinic banner from fai: the MindWell name is part of the image. Tapping it jumps to the team.
+  const banner = (
+    <FadeInView index={0}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel="MindWell Counselling Services. Meet our team"
+        onPress={() => scroll.current?.scrollTo({ y: teamY, animated: true })}
+        style={[styles.banner, BANNER === 'wide' && styles.bannerWide, hero && { borderRadius: 0 }]}>
+        <Image
+          source={require('../../../assets/images/banner-mindwell.jpg')}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
+      </PressableScale>
+    </FadeInView>
+  );
+
   return (
-    <SafeAreaView edges={['top']} style={styles.root}>
-      <View style={styles.header}>
-        <PressableScale onPress={() => router.push('/(tabs)/profile')} hitSlop={8}>
-          <Avatar name={patient?.display_name ?? '?'} size={40} />
-        </PressableScale>
-        <Text style={styles.brand}>MINDWELL</Text>
-        <PressableScale onPress={() => router.push('/(tabs)/messages')} style={styles.iconButton} hitSlop={8}>
-          <Icon ios="bell" material="notifications" color={colors.text} size={22} />
-        </PressableScale>
-      </View>
+    <SafeAreaView edges={hero ? [] : ['top']} style={styles.root}>
+      {!hero && header}
 
       <ScrollView ref={scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.hello}>
-          {greeting()}, {firstName(patient?.display_name) || 'there'} 👋
-        </Text>
-
-        {/* Clinic banner from fai: the MindWell name is part of the image. Tapping it jumps to the team. */}
-        <FadeInView index={0}>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="MindWell Counselling Services. Meet our team"
-            onPress={() => scroll.current?.scrollTo({ y: teamY, animated: true })}
-            style={styles.banner}>
-            <Image
-              source={require('../../../assets/images/banner-mindwell.jpg')}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
-          </PressableScale>
-        </FadeInView>
+        {hero ? (
+          <View style={[styles.hero, { paddingTop: insets.top }]}>
+            {header}
+            <Text style={[styles.hello, styles.heroHello]}>
+              {greeting()}, {firstName(patient?.display_name) || 'there'} 👋
+            </Text>
+            {banner}
+          </View>
+        ) : (
+          <>
+            <Text style={styles.hello}>
+              {greeting()}, {firstName(patient?.display_name) || 'there'} 👋
+            </Text>
+            {banner}
+          </>
+        )}
 
         <FadeInView index={1} style={styles.services}>
           {services.map((s) => {
@@ -254,6 +289,17 @@ const styles = StyleSheet.create({
   hello: { fontSize: 15, color: colors.textMuted },
 
   banner: { aspectRatio: 3, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: bannerColor },
+  bannerWide: { borderRadius: 0, marginHorizontal: -spacing.xl },
+  hero: {
+    backgroundColor: bannerColor,
+    marginHorizontal: -spacing.xl,
+    marginTop: -spacing.sm,
+    gap: spacing.md,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+    overflow: 'hidden',
+  },
+  heroHello: { color: 'rgba(255,255,255,0.75)', paddingHorizontal: spacing.xl },
 
   services: { flexDirection: 'row', justifyContent: 'space-between' },
   service: { alignItems: 'center', gap: spacing.sm, width: 76 },
